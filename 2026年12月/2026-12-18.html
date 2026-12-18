@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub 每日 Commit 分析 · 2026-12-18</title>
+<style>
+:root { --bg:#f5f6f8; --card:#fff; --ink:#182230; --muted:#667085; --line:#e5e8ee; --accent:#3f5ce7; --accent-soft:#eef1ff; --green:#0f8a6a; }
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:36px 22px 72px}
+header.hero{background:linear-gradient(135deg,#1d2b4f,#3349a5);color:#fff;border-radius:18px;padding:34px 38px;box-shadow:0 14px 34px rgba(29,43,79,.18)}
+.hero h1{margin:0 0 8px;font-size:30px;letter-spacing:.3px} .hero p{margin:6px 0;color:#d9e2ff}
+.kpis{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px} .kpi{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 18px;min-width:132px}
+.kpi b{display:block;font-size:24px;line-height:1.2} .kpi span{font-size:12px;color:#d9e2ff}
+section.repo{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:26px;padding:26px 28px;box-shadow:0 3px 12px rgba(20,30,50,.04)}
+.repo-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.repo-head h2{margin:0;font-size:21px} .secno{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:8px} .repo-head .count{font-size:13px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:3px 11px}
+.repo-head .tag{color:var(--muted);font-size:13px} .repo-summary{margin:14px 0 4px;color:#3d4b60}
+.theme{margin-top:22px;padding-left:18px;border-left:3px solid #d9defb}
+.theme h3{margin:0 0 8px;font-size:17px;color:#28357a}
+.theme p{margin:7px 0} .why{background:#f7f9fc;border-radius:10px;padding:10px 14px;color:#31415a}
+.why strong{color:var(--green)}
+ul.commits{list-style:none;padding:0;margin:10px 0 0} ul.commits li{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-top:1px dashed var(--line);font-size:13.5px;flex-wrap:wrap}
+a.sha{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent);text-decoration:none;background:var(--accent-soft);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.ctitle{flex:1;min-width:260px} .cmeta{color:var(--muted);font-size:12px;white-space:nowrap}
+.takeaways{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 28px;margin-top:26px}
+.takeaways h2{margin:0 0 10px;font-size:20px} .takeaways li{margin:7px 0}
+footer{color:var(--muted);font-size:12.5px;margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:#f0f2f6;border-radius:4px;padding:1px 5px}
+@media(max-width:640px){.wrap{padding:18px 12px 48px} .hero{padding:24px 20px} section.repo,.takeaways{padding:18px 16px}}
+</style></head><body><div class="wrap">
+<header class="hero">
+<h1>GitHub 每日 Commit 分析 · 2026-12-18</h1>
+<p>统计窗口：北京时间 2026-12-17 10:00 → 2026-12-18 10:00（UTC 2026-12-17 02:00 → 2026-12-18 02:00）</p>
+<p>口径：五个仓库默认分支在该窗口内的提交（按 committer 时间），共 335 个；以下按主题提炼，不逐条罗列，关键提交附在各主题之后。</p>
+<div class="kpis"><div class="kpi"><b>335</b><span>窗口内提交</span></div><div class="kpi"><b>5</b><span>仓库</span></div><div class="kpi"><b>KV Offload / MoE 配置</b><span>今日主线</span></div><div class="kpi"><b>NVFP4 KV / 推测解码</b><span>今日副线</span></div></div>
+</header>
+<div class="takeaways"><h2>今日全局观察</h2><ol><li><b>索引化把「调度线程上的 O(N) 扫描」变成当日最大单项收益</b>：vLLM 给 CPU ARC 淘汰策略加索引后，`evict(16)` 在 20 万 chunk 下从 30–35 ms 降到 0.03 ms（941×–1193×），端到端 15 万 chunk 的输出吞吐 868→7,655 tok/s、ITL p99 -96.2%。同一模式也出现在 SGLang 的 tool-call 约束缓存（177 工具约 16.3 ms 变缓存命中、属性探测 2.74→0.16 ms）和前端 parser 记忆化（56.9 ms→0.039 ms）——先问「这件事是不是每次都在重做」，往往比换 kernel 更划算。</li><li><b>低精度 KV 与 block-scaled MoE 的收益严格分段，不能只看峰值数字</b>：vLLM 的 NVFP4 MLA KV 容量是 FP8 的 1.58×、8K/8K×256 下吞吐 1.52×，但 1K/1K×64 只有 0.98×、单次 ≤16K 的 decode kernel 只有 0.65–0.86×；FlashInfer 的 Rubin 256 宽 tile 在 8 个单元里赢 3 个、输 1 个、平 4 个，因此 MXFP4×MXFP8 的门限另设到 2,048 token。读这些 PR 必须连同「在哪一档 token 数上测的」一起读。</li><li><b>共享与融合的直接收益常常是显存而不是速度</b>：SGLang 把 BF16/NVFP4 两个 MegaMoE 对称 buffer 合成一个，每卡 10.002→5.646 GiB，省下的 4.36 GiB 直接进 KV pool，而 kernel 速度仍是 0.98–1.01×；SM107 原生 W4A4 MXFP4 路径也主要靠去掉 DeepGEMM 对称 buffer，让 KV 容量 +39%/+13.7%，prefill 吞吐只 +4.0%。VLLM-Omni 的 Vidu S3 INT8 则相反，profiler 显示 grouped matmul 占 90% 以上核时间，优化后端到端 23.0→15.1 s 且输出逐字节一致。</li><li><b>并发共享 GPU、图重放与平台覆盖类改动，正负两面几乎总是绑在一起</b>：SGLang-Omni 打开 MPS 后 16 并发请求 +19%、WER 不变，但 MMMU -10%–15%，所以只对 BF16 共置配置开启；SenseNova TP2 让每卡峰值显存 -47%（Ascend -48%–49%），却因无 P2P、走 host shared memory 而延迟 +70%–75%；MiniCPM-o Turn 把 >100 ms 停顿的流从 160 降到 8，C64 RTF 反而 +0.63%、WER +0.407 pp。FlashInfer 的 Lamport poll 修复则提醒：4-rank 死锁在 2-rank 与部分 B200/GB200 上根本不复现，单跑通过不能证明无竞态。</li></ol></div>
+<section class="repo" id="repo-1"><div class="repo-head"><h2><span class="secno">1.</span>flashinfer-ai/flashinfer</h2><span class="count">25 commits</span><span class="tag">底层算子 · batch-invariant MoE 契约、Rubin 默认调参与 all-reduce 死锁修复</span></div>
+<p class="repo-summary">25 个提交。MoE 侧把 batch-invariant 的权重生命周期与后端身份做成显式契约，并把 Rubin 上 NVFP4/MXFP8/MXFP4 分布式 SwiGLU 的默认调度改成 capacity-based：256 宽 tile 在 8 个测量单元中的 3 个快 15%–22%，另有一个单元慢 2.8%、四个在 0.5% 内；同时修掉 MoE finalize all-reduce 里 poll 错对端缓冲导致的 4-rank 死锁（该测试文件从 7 failed/13 passed 变为 22 passed）。GEMM 侧给 CuTe-DSL persistent kernel 加 SM budget 并纳入 cache key，避免同一进程内两种预算共用 tactics。测试侧把 MegaMoE fingerprint 的 60 s 超时抬到 180 s：实测通过用 27.5/34.3 s，失败卡在 60.6/60.7 s。</p>
+<div class="theme" id="repo-1-1-1">
+<h3><span class="secno">1.1</span>batch-invariant MoE 的权重生命周期与后端身份做成显式契约</h3>
+<p>给 batch-invariant MoE 增加权重生命周期 API 与 `BACKEND_KEY`，并补上 `ExpertConfig.hidden_size` 与仅 CPU 的静态支持检查；配套把 fused staging launcher 移到共享后端代码、把 Blackwell GenPhase shared experts 接进 MoE EP 后端，并从 Rubin 编译 kernel 名字里去掉无用 token。</p>
+<p class="why"><strong>为什么有效：</strong>batch invariance 要求同一份权重在多次调用、不同 launch 设置下保持逐位相同的归约顺序，过去「权重何时打包、属于哪个后端」散落在调用方，容易在复用时被悄悄换掉实现。把生命周期和后端身份收进显式契约后，才能安全地跨请求复用预打包权重；CPU-only 静态检查则让不支持的后端在启动期就报错而不是运行期产出不一致结果。这批改动主要是契约与测试面补齐，PR 原文未给端到端加速数字。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/flashinfer-ai/flashinfer/commit/43e1d31e96" target="_blank" rel="noopener">43e1d31e96</a><span class="ctitle">feat(moe): add weight lifecycle APIs and BACKEND_KEY for batch-invariant MoE (#10958)</span></li>
+<li><a class="sha" href="https://github.com/flashinfer-ai/flashinfer/commit/9a289f4b52" target="_blank" rel="noopener">9a289f4b52</a><span class="ctitle">feat(moe): add ExpertConfig.hidden_size and CPU-only static support checks for BI MoE (#10955)</span></li>
+<li><a class="sha" href="https://github.com/flashinfer-ai/flashinfer/commit/78157a9d61" target="_blank" rel="noopener">78157a9d61</a><span class="ctitle">refactor(moe_ep): move the fused staging launcher to shared backend code (#10823)</span></li>
+<li><a class="sha" href="https://github.com/flashinfer-ai/flashinfer/commit/b8f67efddf" target="_blank" rel="noopener">b8f67efddf</a><span class="ctitle">feat(moe_ep): wire Blackwell GenPhase shared experts (#10763)</span></li>
+<li><a class="sha" href="https://github.com/flashinfer-ai/flashinfer/commit/889449af27" target="_blank" rel="noopener">889449af27</a><span class="ctitle">refactor(moe_ep): remove unneeded tokens from the Rubin compiled kernel names (#10998)</span></li>
+</ul></div>
+<div class="theme" id="repo-1-1-2">
+<h3><span class="secno">1.2</span>Rubin block-scaled MoE：默认走 capacity-based 调度，256 宽 tile 只在够大时更快</h3>
+<p>当 launch settings 省略时，让分布式 Rubin SwiGLU 在 NVFP4、MXFP8×MXFP8、MXFP4×MXFP4 以及 MXFP8×MXFP4 模式下默认使用 capacity-based 调度，BF16/NVFP4/MXFP8 combine 均可，并保留 `in_kernel_fc2_reduce=True`。tile 宽度按每 rank token 数选择：多数量化类型从 1,024 token 起用更宽的 256，MXFP4×MXFP8 保留窄 tile 到 2,048。</p>
+<p class="why"><strong>为什么有效：</strong>固定容量调度会对 padding 出来的 token 做无用计算，capacity-based 让每个 rank 按实际存活 token 分配工作，直接减少 padded MMA。宽 tile 提高 MMA 利用率，但只在行足够多时才摊得平开销：NVFP4 在 8 个测量单元里 3 个快 15%–22%，EP8 H4096@1024 慢 2.8%，其余四个在 0.5% 以内；MXFP4×MXFP8 的门限因此设到 2,048。所有单元相对 host reference 的 L2 误差 ≤0.005，即收益不靠牺牲精度。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/flashinfer-ai/flashinfer/commit/5d29df38f6" target="_blank" rel="noopener">5d29df38f6</a><span class="ctitle">perf(moe_ep): improve Rubin block-scaled inference defaults (#10974)</span></li>
+</ul></div>
+<div class="theme" id="repo-1-1-3">
+<h3><span class="secno">1.3</span>MoE finalize all-reduce 的 Lamport poll 读错缓冲：4-rank 死锁修复</h3>
+<p>`moefinalize_allreduce_fusion_kernel_oneshot_lamport` 在 all-reduce 加载循环里 poll 对端 rank 的 `comm.data_bufs[r]`，但对端写入的是本 rank 的 buffer；改成读 `comm.data_bufs[params.rank]`，与同文件其他 Lamport kernel 一致。</p>
+<p class="why"><strong>为什么有效：</strong>这是一个时序竞态：本 rank 等的是「对端已经写完我的缓冲区」，却一直在看自己写给对端的那份，因此是否卡死取决于调度与缓存热身，单跑一次通过不能证明安全。证据很硬：上游未修时 `test_allreduce_fusion_moe_unified_api.py` 为 7 failed/13 passed，7 个失败全是 4-rank finalize 的「ranks did not finish within 300s」；修复后整个文件 22 passed，单次运行完成。在 v0.7.8rc3 上同一 4-rank 用例 7/7 hang，修复后 32 个 finalize 用例全过。4×B200/GB200 上原 kernel 未复现 hang，作者明确标注未测 Hopper、SM103/SM120 与多节点。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/flashinfer-ai/flashinfer/commit/1785d2050d" target="_blank" rel="noopener">1785d2050d</a><span class="ctitle">fix(comm): poll the local Lamport buffer in the MoE finalize all-reduce kernel (#10882)</span></li>
+</ul></div>
+<div class="theme" id="repo-1-1-4">
+<h3><span class="secno">1.4</span>GEMM 缓存键、CUDA Graph 安全与测试基线的三处加固</h3>
+<p>给 CuTe-DSL `mm_mxfp8`/`mm_fp4` persistent GEMM 增加 SM budget，并把它写进内存 kernel cache key、precompile 查找和 autotune key，使同一进程内两种预算各自编译与选 tactic，CUDA graph 保持捕获时的预算；另修 per-device scalar 张量在 graph capture 下的缓存安全、SM100 FP8 GEMM scale 必须在 PDL wait 之后读取、autotune bucket scope 与 graph capture 匹配。测试侧把 MegaMoE fingerprint 子进程超时从 60 s 抬到 180 s，并让安装验证不访问 cubin 仓库。</p>
+<p class="why"><strong>为什么有效：</strong>SM budget 进入 cache key 是必要的正确性改动：若两种预算共用 tactics，图重放会拿到与捕获时不同的分块策略。fingerprint 超时的依据很具体——内部 CPU lane 上通过用 27.5 s 与 34.3 s，失败卡在 60.6/60.7 s，180 s 约 5× 余量且仍能拦住真 hang。安装验证原来两个段落每 shard 中位 52 s、p90 254 s、最长 25 分钟，13% 的 shard 至少出现一次列目录超时重试；绕开 cubin 仓库后 H100 定向运行整段检查 5.9 s、88 个 CLI 测试全过。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/flashinfer-ai/flashinfer/commit/55017b8790" target="_blank" rel="noopener">55017b8790</a><span class="ctitle">feat(gemm): SM budget for CuTe-DSL mm_mxfp8 / mm_fp4 persistent GEMMs (#10407)</span></li>
+<li><a class="sha" href="https://github.com/flashinfer-ai/flashinfer/commit/2205f0a25a" target="_blank" rel="noopener">2205f0a25a</a><span class="ctitle">fix(gemm): make cached per-device scalar tensors safe under CUDA graph capture (#10089)</span></li>
+<li><a class="sha" href="https://github.com/flashinfer-ai/flashinfer/commit/d6835c8a0f" target="_blank" rel="noopener">d6835c8a0f</a><span class="ctitle">fix(gemm): read SM100-family CUTLASS FP8 GEMM scales after the PDL wait (#10808)</span></li>
+<li><a class="sha" href="https://github.com/flashinfer-ai/flashinfer/commit/3b1f16c246" target="_blank" rel="noopener">3b1f16c246</a><span class="ctitle">test(gemm): match autotune bucket scope during mm_fp4 CUDA graph capture (#10877) (#10883)</span></li>
+<li><a class="sha" href="https://github.com/flashinfer-ai/flashinfer/commit/7f93447997" target="_blank" rel="noopener">7f93447997</a><span class="ctitle">test: raise MegaMoE fingerprint subprocess timeout for busy runners (#10560)</span></li>
+<li><a class="sha" href="https://github.com/flashinfer-ai/flashinfer/commit/bfbc0d75f6" target="_blank" rel="noopener">bfbc0d75f6</a><span class="ctitle">ci: verify the test install without contacting the cubin repository (#10988)</span></li>
+</ul></div>
+</section>
+<section class="repo" id="repo-2"><div class="repo-head"><h2><span class="secno">2.</span>sgl-project/sglang</h2><span class="count">104 commits</span><span class="tag">推理框架 · SM107 MegaMoE、统一内存 KV 与工具调用约束缓存</span></div>
+<p class="repo-summary">104 个提交。性能主线是把 DeepSeek-V4.1 的 W4A4 MXFP4 专家换成 FlashInfer 原生 SM107 CuTe DSL MegaMoE：44 卡 Rubin 上 prefill 吞吐 +4.0%，KV 容量分别 +39% 与 +13.7%；另一条把不同专家精度的两个 MegaMoE 对称 buffer 合成一个，4×GB300 上每卡 10.002→5.646 GiB，省下的 4.36 GiB 直接进 KV cache，而 kernel 速度仍在 0.98–1.01×。CPU 侧把每次请求重建的 tool-call structural_tag 缓存起来，177 工具的构建约 16.3 ms 变为缓存命中，另有属性遍历 2.74→0.16 ms。统一内存池把 retract 备份/恢复从全设备同步+pageable 拷贝改成 forward stream 上的 16 MB pinned 分块与 event，PD 分离新增非阻塞 decode 预分配。</p>
+<div class="theme" id="repo-2-2-1">
+<h3><span class="secno">2.1</span>SM107 原生 W4A4 MXFP4 MegaMoE：prefill +4.0%，KV 容量 +39%</h3>
+<p>DeepSeek-V4.1-Flash 在 Vera Rubin 上的 prefill 原来主要耗在 DeepGEMM 的 MXFP4×MXFP4 MegaMoE；新增 FlashInfer 原生 SM107 CuTe DSL 路径（E2M1、每 32 元素 E8M0 scale），通过 `--moe-a2a-backend megamoe --enable-w4a4-mxfp4-megamoe` 启用，未开时 FP4 专家层仍走 FlashInfer FP8×FP4。另一项让不同专家精度的 BF16 与 NVFP4 MegaMoE 共用一个对称 buffer。</p>
+<p class="why"><strong>为什么有效：</strong>原生 SM107 kernel 的写法与 DeepGEMM 数值相同，但不再需要分配 DeepGEMM 的对称工作区：在 `--mem-fraction-static 0.80` 下 KV 容量从 56.63M 涨到 78.75M token（+39%），prefill KV 容量 82.08M→93.33M（+13.7%）。端到端用 6×DEP2 prefill + DEP32 decode 共 44 张 Rubin GPU、约 141k 平均输入、96% 前缀命中、11,000 并发跑 1 小时，prefill 吞吐相对 DeepGEMM +4.0%（各一次运行）。共享 buffer 的收益是纯显存：4×GB300 上两个 buffer 共 10.002 GiB/卡，共享后 5.646 GiB/卡，且 KV pool 在 CUDA graph 捕获之后才 sizing，省下的 4.36 GiB 直接进 KV；直接计时显示共享与独立 buffer 的 kernel 速度相同（NVFP4 0.98–1.00×、BF16 1.00–1.01×）。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/fd8c58b44d" target="_blank" rel="noopener">fd8c58b44d</a><span class="ctitle">[Perf] [NVIDIA] flashinfer_megamoe: FlashInfer SM107 MegaMoE for W4A4 MXFP4, and decoder SWA bounded replay under DP attention (#51629)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/60badab894" target="_blank" rel="noopener">60badab894</a><span class="ctitle">[Perf] [NVIDIA] muse-spark: Share one MegaMoE symmetric buffer across expert precisions (#58264)</span></li>
+</ul></div>
+<div class="theme" id="repo-2-2-2">
+<h3><span class="secno">2.2</span>Ergo MoE 后端家族：MXFP4 / Prims-TS runner 与序列并行 prefill</h3>
+<p>为 Amazon Ergo 增加 FlashInfer MXFP4 non-gated ReLU2 MoE runner 与 FlashInfer Prims-TS MoE backend（SM100 系列、MXFP8 与静态 MXFP4 专家、`--ep-size &gt; 1`），未显式指定 A2A 后端时自动解析成 all-reduce EP，并拒绝不兼容的显式设置。另一项给 Ergo 加融合 kernel、默认开启的 prefill 序列并行（token ≥2,048、attn_tp&gt;1、DP-attention 关闭且不在图捕获中）和有界的按行分块文本缓存。</p>
+<p class="why"><strong>为什么有效：</strong>自动解析 EP 后端避免用户选到与该 runner 数值不匹配 A2A 路径；三个 PR 的 CPU 单测分别是 764 passed/12 skipped、764 passed/12 skipped、792 passed/12 skipped 且 2,940 subtests 通过，但都明确标注未跑 Blackwell 实机 serving 与 kernel 执行。序列并行的价值是把长 prefill 按 token 摊到 attn_tp_group（NCCL reduce-scatter/all-gather），短请求与图捕获路径不受影响；文本缓存以 blake2b 为键、单条上限 8 MiB/1,048,576 token、总量 64 MiB/4,194,304 token，避免同一段文本被不同 tokenizer 反复编码。同批还修了 Marlin MoE 的 `w13_scales` 用错 `size_k`（A100 上 hidden_size=1024、group_size=128 的复现）与 prefill indexer 的峰值显存（两个较大 fallback 形状多花约 6% 时间换低 65% 分配峰值）。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/a679a47f51" target="_blank" rel="noopener">a679a47f51</a><span class="ctitle">[Feat] model/ergo: Add FlashInfer MXFP4 non-gated ReLU2 MoE runner (#54789)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/6883d8d09e" target="_blank" rel="noopener">6883d8d09e</a><span class="ctitle">[Feat] model/ergo: Add FlashInfer Prims-TS MoE backend (#54806)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/6232ffec49" target="_blank" rel="noopener">6232ffec49</a><span class="ctitle">[Perf] model/ergo: Add fused kernels, sequence-parallel prefill, and token caching (#54808)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/f2b45e51cf" target="_blank" rel="noopener">f2b45e51cf</a><span class="ctitle">[Fix] quantization: pass hidden_size as size_k when permuting Marlin MoE w13_scales (#56119)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/3473860750" target="_blank" rel="noopener">3473860750</a><span class="ctitle">[Fix] deepseek-v4.1: Reduce peak memory in the Torch prefill indexer (#56180)</span></li>
+</ul></div>
+<div class="theme" id="repo-2-2-3">
+<h3><span class="secno">2.3</span>工具调用约束缓存：177 工具重建约 16.3 ms 变缓存命中</h3>
+<p>把 `("ebnf", str)` 与 `("full_assistant_ebnf", str)` 也纳入 `ToolCallConstraintCache`，避免相同工具与设置下每请求重新生成 GLM 语法约束；同时让 `strip_structural_tag_excludes` 从 pydantic 的 `__dict__` 读字段，而不是用 `hasattr`/`getattr` 逐个探测（每次缺失属性探测都会抛异常再捕获）。</p>
+<p class="why"><strong>为什么有效：</strong>这是纯 CPU 关键路径上的重复劳动：177 个工具下 `model_dump` 4.8 ms + xgrammar tag 构建 1.5 ms + exclusion strip 2.7 ms + tag dump 2.7 ms + `json.dumps` 3.6 ms ≈ 16.3 ms，缓存命中直接省掉整段。属性遍历改动把 2.74 ms 降到 0.16 ms 且输出逐字节相同。同批的 GLM47 全助手语法优化在原始 benchmark 上把 c64 的 tool replay 从 974.9→1183.3 output tok/s（+21.4%），但后续受控 A/B（单台 4×B200、A1→B1→B2→A2、每次换全新 server）只有 +3.04%/−1.89%，作者明确说 20.1% 的吞吐下降是观测漂移，不能全归因于语法开销；speculative 下结果仍不一致。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/e07822be55" target="_blank" rel="noopener">e07822be55</a><span class="ctitle">[Perf] openai: Cache the serialized tool-call constraint across requests (#47018)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/a970386c21" target="_blank" rel="noopener">a970386c21</a><span class="ctitle">[Perf] openai: Cache ebnf and full_assistant_ebnf tool-call constraints (#58976)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/1f632366e4" target="_blank" rel="noopener">1f632366e4</a><span class="ctitle">[Perf] glm47: Reduce full-assistant grammar overhead via batched masks, thinking fast path, and shared metadata (#40970)</span></li>
+</ul></div>
+<div class="theme" id="repo-2-2-4">
+<h3><span class="secno">2.4</span>统一内存与 PD 传输：retract 备份不再同步设备，decode 预分配不阻塞</h3>
+<p>统一内存池上，decode engine 为腾空间而 retract 请求时，过去会先同步整个设备（等正在跑的 forward）再经 pageable host 内存拷贝 KV，恢复时同样同步。改成在 forward stream 上把备份收进 ≤16 MB 的 pinned host 分块并记录 event，让下一步、被持有的接收发送等依赖 forward 的工作按 event 等待；`release_memory_occupation` 在暂停 KV arena 前仍同步，因为备份可能还在读。另一项让仍在被网络传输持有行的 unified-memory band 也能走「在设备上打包两端」的释放路径，并给 PD 分离加 opt-in 的非阻塞 decode 预分配与准入。</p>
+<p class="why"><strong>为什么有效：</strong>关键是把「等整台设备」换成「等一个 stream event」：备份与正在飞行的 forward 重叠，且走 pinned 而非 pageable 内存，调度线程不再被宿主机拷贝卡住；数值上备份与恢复搬的字节不变。PD 侧非阻塞路径的实测（GB300、GLM-5.3-Flash-NVFP4）在 1P+1D/c128 给出 229.55 tok/s/user p90、64,825.8 tok/s/GPU、0 错误，6P+1D/c768 达 209,796.2 tok/s/GPU；GSM8K 在 flag ON 下 97.20%–97.57%。但原文注明这些运行同时开了 `#54816`，不是单开关 A/B，准确率数值不能单独归因于本 PR。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/a3b72fd100" target="_blank" rel="noopener">a3b72fd100</a><span class="ctitle">[Perf] mem_cache: Back up and restore a retracted request's unified KV without a host sync (#58896)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/c3597d6200" target="_blank" rel="noopener">c3597d6200</a><span class="ctitle">[Perf] mem_cache: Pack unified-memory ends on the device around rows a network transfer still holds (#58889)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/4ce85433bc" target="_blank" rel="noopener">4ce85433bc</a><span class="ctitle">[Perf] pd: Queue a last KV send's host index copies before its forward launches (#58966)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/54b9ddcb69" target="_blank" rel="noopener">54b9ddcb69</a><span class="ctitle">[Perf] disaggregation: Add opt-in flag for non-blocking PD decode prealloc and admit (#56023)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/0f8c09569d" target="_blank" rel="noopener">0f8c09569d</a><span class="ctitle">[Feat] disaggregation/mooncake: Gather SWA and draft-ring head slices on GPU for TP-up (#58299)</span></li>
+</ul></div>
+<div class="theme" id="repo-2-2-5">
+<h3><span class="secno">2.5</span>推测解码统计口径与 affinity 负载因子的正反馈修复</h3>
+<p>新增 DSpine 推测解码后端；dspark 把密集 top-p accept 采样拆到 DP-TP 组；让没有 draft proposal 的 decode 轮次不再进入 draft 接受率统计（`GenerationBatchResult.has_draft_proposals` + `spec_target_only_ct`）；把 sgl-router 默认 `--affinity-load-factor` 从 2 提到 4 并补文档与测试。</p>
+<p class="why"><strong>为什么有效：</strong>统计口径的 bug 很直观：29 个 completion token 分 6 轮、其中 5 轮 target-only、1 轮给出 7 个 proposal 接受 3 个，旧代码报 3/42 的 accept rate，新代码报 3/7 并附 `spec_target_only_ct=5`——否则 target-only 轮会把接受率系统性稀释，无法判断 draft 质量。DSpine 在 Qwen3.8-27B/FA3 上贪心池化接受率 30.66%、每 verify 步接受长度 5.60，但固定 single-split 在 128 题 GSM8K 上吞吐反而 -3.21%，所以保留后端自动 split 策略。affinity 的旧默认值 2 与 `PowerOfTwoPolicy` 对照会「把正常负载方差当成热点」：每次迁移都给机群增加一次完整 prefill，抬高所有请求的等待 token，从而触发更多迁移；设为 4 并固定三个组件测试，是为了打断这个自增强回路。同批还把 router 的 Prometheus `/metrics` 拆到独立端口。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/db71494f83" target="_blank" rel="noopener">db71494f83</a><span class="ctitle">[Feat] speculative: Add DSpine speculative decoding (#47359)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/6bce3445d8" target="_blank" rel="noopener">6bce3445d8</a><span class="ctitle">[Perf] dspark: Split dense top-p accept sampling across the DP-TP group (#56010)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/3607cdcc43" target="_blank" rel="noopener">3607cdcc43</a><span class="ctitle">[Feat] spec: Keep decode rounds without draft proposals out of the draft acceptance statistics (#58884)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/b7b7727686" target="_blank" rel="noopener">b7b7727686</a><span class="ctitle">[Perf] sgl-router: Raise the default --affinity-load-factor to 4 and document tuning (#59195)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/1fc1c9e7f4" target="_blank" rel="noopener">1fc1c9e7f4</a><span class="ctitle">[Feat] metrics: Add --metrics-server-port to serve Prometheus /metrics on a dedicated port (#58549)</span></li>
+</ul></div>
+<div class="theme" id="repo-2-2-6">
+<h3><span class="secno">2.6</span>多模态与 Rust 前端：媒体处理不进调度器，摘要哈希不再一核一线程</h3>
+<p>Rust 前端新增 `ProcessMultimodal` 请求类型，在 intake 阶段完成校验、归一化与 MM pool 后直接由自己的 sink 回答，不进调度器；同时增加异步 multimodal offload、带状态码的 media/abort 错误。多模态侧对当前 extend 之外的媒体跳过 encoder dtype 转换，并把 BLAKE3 并行摘要从 `max_threads=AUTO` 改成 &lt;2 MiB 单线程、≥2 MiB 最多 4 线程。</p>
+<p class="why"><strong>为什么有效：</strong>跳过 dtype 转换省掉的是每轮 forward 上对历史图片/视频的 cast 与临时分配——典型场景是多图历史之后的纯文本回合，或图片所在 chunk 之前的文本 chunk；作者明确说本 PR 没有 benchmark 数字。BLAKE3 的 `AUTO` 会为每台哈希进程开一个「每 CPU 核一线程」的 Rayon 池，而多模态 feature leaf 只有几 MiB，单页哈希被摊到几十个线程反而亏调度；线程数不影响 BLAKE3 输出，所以缓存键与 CPU/GPU 哈希一致性不变。Rust 前端把媒体准备从调度路径移走，则是让远端解析/等待外部服务的 processor 不再占住 generate 请求槽位。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/cfd22ceac0" target="_blank" rel="noopener">cfd22ceac0</a><span class="ctitle">[Feat] rust-server: Process a request's multimodal input without a /generate (#58887)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/65b60ac381" target="_blank" rel="noopener">65b60ac381</a><span class="ctitle">[Feat] rust-server: Async multimodal offload, ingress context and status-carrying media/abort errors (#58880)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/bce8dd44ed" target="_blank" rel="noopener">bce8dd44ed</a><span class="ctitle">[Perf] multimodal: Skip the encoder-dtype cast for media that lies outside the current extend (#58980)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang/commit/4ac54be4b6" target="_blank" rel="noopener">4ac54be4b6</a><span class="ctitle">[Perf] multimodal: Cap the parallel BLAKE3 digest at 4 threads above 2 MiB (#58961)</span></li>
+</ul></div>
+</section>
+<section class="repo" id="repo-3"><div class="repo-head"><h2><span class="secno">3.</span>sgl-project/sglang-omni</h2><span class="count">33 commits</span><span class="tag">全模态服务 · ASR 编码器 stride、MPS 共GPU 与 Drama3 B200 调参</span></div>
+<p class="repo-summary">33 个提交。Whisper encoder 的 permute 视图让每一层 residual add 与 LayerNorm 都走 strided 访问，改成每次 forward 一次 contiguous（3.8 MB）后单卡 H100 上 encoder 快 1.29–1.35×、32/64 并发 serving +11%–13%，C64 p95 从 1.48/1.54 s 降到 1.33/1.35 s。Qwen3-Omni 的 H100 BF16 共置配置打开 MPS 后 16 并发 SeedTTS 每秒请求 +19%、WER 不变，代价是 MMMU 吞吐 -10%–15%，所以 FP8 配置保持关闭并加客户端优先级。Drama3 在 B200 上新增 opt-in MoE 配置、把量化上采样改写成 dense projection，服务 trace 里 fused_moe_kernel 累计 825.63→574.49 ms，但作者明确说这不是受控的 per-kernel 加速比。</p>
+<div class="theme" id="repo-3-3-1">
+<h3><span class="secno">3.1</span>Whisper encoder 的 stride 陷阱：一次 contiguous 换 1.3× encoder</h3>
+<p>`WhisperEncoder.forward` 把卷积输出 permute 成 `[B, T, C]` 的 view，元素级 op 继承首输入的 stride，于是每层的 residual add 与 LayerNorm 都在 stride 张量上跑；改成每次 forward 前把这个输出做一次 contiguous（whisper-large-v3 每条约 3.8 MB 的拷贝）。</p>
+<p class="why"><strong>为什么有效：</strong>一次 3.8 MB 的顺序拷贝远便宜于后续每一层、每一次 strided 访存与由此产生的临时分配：单卡 H100 fp16 + FA4 下 encoder 快 1.29×–1.35×，32/64 并发的新音频 serving 吞吐 +11%–13%，C64 p95 从 1.48/1.54 s 降到 1.33/1.35 s；两侧启动都占 71,409 MiB。正确性上 8 个 pipecat-stt 片段在 batch 1/2/4/8 的输出 `torch.equal`，serving 转写与 main 自比一致率（996–999/1,000）相当，1,088 条 SeedTTS EN 转写完全相同，247 个单测通过。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/sgl-project/sglang-omni/commit/b00c316d87" target="_blank" rel="noopener">b00c316d87</a><span class="ctitle">[Perf][Whisper] Keep the encoder's hidden states contiguous for a 1.3x faster encoder (#5052)</span></li>
+</ul></div>
+<div class="theme" id="repo-3-3-2">
+<h3><span class="secno">3.2</span>ASR draft 落地：Fun-ASR-Nano 2.5×，Qwen3-ASR 恢复批处理</h3>
+<p>给 `funasr_server`/`funasr_transcribe` 加 draft-model 路径与位宽/策略参数（默认 fixed，因为 adaptive 在语料与长录音上更慢），并把 MLX 上的 Qwen3-ASR 也接上 DFlash draft；另修掉 `CanBatch` 在加载 draft 时一律拒绝批处理的问题，使 `--max-batch` 对 draft server 生效。</p>
+<p class="why"><strong>为什么有效：</strong>Fun-ASR-Nano 在 392 条语料上 draft 比 plain 快 2.51×（adaptive，RTF 0.034→0.014）或 2.59×（fixed），每种语言都加速，静音与噪声最少（1.24×）；跨芯片门限下 377/392 完全一致。Qwen3-ASR 的批处理修复让吞吐不再随客户端增加而躺平：批处理舍入不同，128 条里 119–125 条得到与串行完全相同的文本，WER 不变、CER 最多变化 0.11 pp。两个数字都来自 Apple Silicon/MLX，与 CUDA 服务路径不可直接横比。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/sgl-project/sglang-omni/commit/223f740566" target="_blank" rel="noopener">223f740566</a><span class="ctitle">[MLX][Speculative] Decode Fun-ASR-Nano with its DFlash draft (#4549)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang-omni/commit/d82fb30be2" target="_blank" rel="noopener">d82fb30be2</a><span class="ctitle">[MLX][Qwen3-ASR] Decode batched requests with the DFlash draft (#5221)</span></li>
+</ul></div>
+<div class="theme" id="repo-3-3-3">
+<h3><span class="secno">3.3</span>MPS 共用一张 H100：16 并发 +19% 请求吞吐，但有 10% MMMU 代价</h3>
+<p>H100 BF16 共置的 Qwen3-Omni YAML 设置 `mps: auto`，thinker 进程带 `CUDA_MPS_CLIENT_PRIORITY=1` 启动；FP8 配置保持 MPS 关闭。</p>
+<p class="why"><strong>为什么有效：</strong>原配置四个进程时间片轮转一张 GPU，16 并发 SeedTTS profile 下有 30% 时间 GPU 空闲；MPS 让多进程真正并发占用 SM，同并发下每秒请求 +19% 且 WER 不变。代价同样明确：MPS 让 MMMU 吞吐掉 10%–15%（0.48→0.44 req/s @16），所以只在 BF16 语音共置配置开启；优先级参数是因为不开时 64 并发 BF16 SeedTTS 反而慢 6%。作者注明 CI 从不跑这个配置，属于需要按业务流量自行选择权衡。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/sgl-project/sglang-omni/commit/a1ca0265d3" target="_blank" rel="noopener">a1ca0265d3</a><span class="ctitle">[Perf][Qwen3-Omni] Share the GPU through MPS in the H100 BF16 colocated config (#4933)</span></li>
+</ul></div>
+<div class="theme" id="repo-3-3-4">
+<h3><span class="secno">3.4</span>Drama3 在 B200 的 MoE 配置与量化上采样改写</h3>
+<p>新增 opt-in 的 B200 MoE 配置；把非重叠的 FP16 quantizer 转置卷积改写成按阶段排序的 dense projection，绕开 cuDNN 的 dgrad/layout-conversion 路径；另优化 SM100 上 eligible quantizer 的 upsampling。</p>
+<p class="why"><strong>为什么有效：</strong>服务 trace 里 `fused_moe_kernel` 累计 GPU 时长从 825.63 ms 降到 574.49 ms；受控形状 profile 显示 5 个形状从 5 个 kernel 降到 3 个，但有一个形状从 2 个涨到 3 个，kernel 减少并不普遍。上改写用 16 条 EN/ZH 真实 checkpoint 重建验证：最大绝对波形误差 0.00323486328125、最小 SNR 53.2953 dB；EN/ZH 的错误率变化 +0.0000/+0.0308 pp，95% 区间跨零。作者明确声明两轮测试不构成非劣证明、没有预定义接受裕度、也没有完整人耳听测，且提交准备期间未跑 GPU 测试——这些应和吞吐数字一起读。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/sgl-project/sglang-omni/commit/accd63f49e" target="_blank" rel="noopener">accd63f49e</a><span class="ctitle">[Perf] Add opt-in B200 MoE configurations for Drama3 (#4221)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang-omni/commit/8bacdd22fe" target="_blank" rel="noopener">8bacdd22fe</a><span class="ctitle">[Perf] Optimize eligible SM100 quantizer upsampling for Drama3 (#4218)</span></li>
+</ul></div>
+<div class="theme" id="repo-3-3-5">
+<h3><span class="secno">3.5</span>平台铺开与上下文管理：SenseNova TP2、Intel XPU 与双工 TTS 准入</h3>
+<p>用张量并行服务 SenseNova-U1.5-8B-MoT 的图像生成与编辑（含 Cache-DiT）；一天内把 LLaDA2-Uni、SoulX-LiveAct、GPT-SoVITS 与 Fun-ASR-Nano 落到 Intel XPU/CPU；TTS 的 tentative barge-in 通过有界、有序、带确认的内部 `reply_admission` 操作约束准入，SGLive 给 router 与 executor 加有界会话内存。</p>
+<p class="why"><strong>为什么有效：</strong>TP2 的收益与代价都很具体：4 张 2048×2048、50 步请求下，两张 RTX 4090 的每卡峰值内存降约 47%，但因两张卡之间没有双向 CUDA P2P、NCCL 走 host shared memory，请求延迟涨 70%–75%（32 MiB BF16 all-reduce 8.93 ms、3.76 GB/s；四步 profile 中 row-parallel all-reduce 占去 7.63 s denoising 里的 5.51 s）；单台 Ascend 910C 用两个 die 时峰值显存降 48%–49%。质量上 TP1 与单卡基线逐像素一致，TP1/TP2 的 SSIM 在 CUDA 上 0.967–0.980、Ascend 上 0.967–0.981，195 个 SenseNova 单测通过。这批 XPU 提交主要是平台覆盖，原文未给加速数字。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/sgl-project/sglang-omni/commit/1bc74de826" target="_blank" rel="noopener">1bc74de826</a><span class="ctitle">[SenseNova] Add native tensor parallelism for image generation and editing (#5199)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang-omni/commit/7cf763aed3" target="_blank" rel="noopener">7cf763aed3</a><span class="ctitle">[Intel-XPU][LLADA2-UNI] Serve LLaDA2-Uni on Intel XPU (#5369)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang-omni/commit/fe22d5579a" target="_blank" rel="noopener">fe22d5579a</a><span class="ctitle">[Intel-XPU][SOULX-LIVEACT] Serve SoulX-LiveAct on Intel XPU (#5347)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang-omni/commit/76a2dc56b8" target="_blank" rel="noopener">76a2dc56b8</a><span class="ctitle">[Intel-XPU][GPT-SOVITS] Serve GPT-SoVITS on Intel XPU (#5345)</span></li>
+<li><a class="sha" href="https://github.com/sgl-project/sglang-omni/commit/2380c1c366" target="_blank" rel="noopener">2380c1c366</a><span class="ctitle">[Feat] [Cascade] Bound TTS Admission during Tentative Barge in (#5062)</span></li>
+</ul></div>
+</section>
+<section class="repo" id="repo-4"><div class="repo-head"><h2><span class="secno">4.</span>vllm-project/vllm-omni</h2><span class="count">26 commits</span><span class="tag">全模态引擎 · MiniMax-H3 磁盘流式、Ascend 融合与生成模型提速</span></div>
+<p class="repo-summary">26 个提交。MiniMax-H3 的 48–62 GB BF16 text encoder 过去必须整份钉在 host RAM，16 GB 显存 / 20 GB 内存的机器无法启动；改成 one_shot + CHECKPOINT_MMAP 分块从磁盘流式加载后，17 GiB cgroup 内单卡接受测试 63.60 s 通过、OOM 0 次，encoder forward 18.4 s、host RSS 只增 0.74 GiB。Ascend 950PR 上把 MAGI-2 TurboVAE 的 channel RMSNorm 与激活融合，125 帧样本 decode 中位 1960.24→1094.58 ms（1.79×）。Vidu S3 在 MTT S5000 上把 backbone/refiner 的 INT8 投影按 128 分组优化，端到端中位 23.013→15.080 s，输出 MP4 字节一致。Diffusion 侧继续 RFC 01 的统一权重加载与事务性回滚。</p>
+<div class="theme" id="repo-4-4-1">
+<h3><span class="secno">4.1</span>MiniMax-H3：48–62 GB text encoder 从钉内存改成磁盘流式</h3>
+<p>让 MiniMax-H3 text encoder 声明 `one_shot` + CHECKPOINT_MMAP backing，分块从磁盘流式加载并做有界 staging，替代过去把 48–62 GB BF16 权重整份物化进 pinned host RAM 的做法；同批让 text encoder 用 Independent Stage Execution 运行。</p>
+<p class="why"><strong>为什么有效：</strong>这是「能不能跑」而不是「快多少」：改之前 16 GB 显存 / 20 GB 内存的机器根本无法启动完整离线管线，改之后在单张 RTX 4070 Ti SUPER、WSL2、17 GiB cgroup 内单卡流式接受测试 63.60 s 通过、OOM 0 次；encoder forward 用 18.4 s 返回 (32, 5120) bf16 有限状态，第二次 `torch.equal`，释放 VAE 后 host RSS 只增 0.74 GiB（16.18→16.92 GiB）、GPU 峰值 4,486 MiB——48 GiB encoder 从未被完整加载。CPU offloader/model_loader 套件 660 passed/10 skipped/3 failed（三个失败是 CUDA-only 用例），逐元素全量加载参考因需要约 48 GiB host RAM 而未跑。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/vllm-project/vllm-omni/commit/30dfba221f" target="_blank" rel="noopener">30dfba221f</a><span class="ctitle">[Model] MiniMax-H3: [3/N] Stream the text encoder from disk via one-shot checkpoint-mmap backing (#10937)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm-omni/commit/c4f4058c03" target="_blank" rel="noopener">c4f4058c03</a><span class="ctitle">Run MiniMax H3 text encoder by using Independent Stage Execution (#10674)</span></li>
+</ul></div>
+<div class="theme" id="repo-4-4-2">
+<h3><span class="secno">4.2</span>Ascend 融合：TurboVAE 解码 1.79×，MiniCPM-o Turn 长停顿 160→8</h3>
+<p>在 Ascend 950PR 上把 MAGI-2 TurboVAE 的 channel RMSNorm 与激活融合并由 MindIE-SD 自动派发；MiniCPM-o 4.5 双设备 Turn 复用短 Talker 图、减少重复的 Code2Wav 工作，并把 attention cache 的 `copy_` 显式限制到 64 MiB 分块；Qwen3-Omni Thinker 在 A3 piecewise 图上默认走 HCCL AIV 的 TP2。</p>
+<p class="why"><strong>为什么有效：</strong>固定 latent 回放中，125 帧 896×512 样本的 TurboVAE decode 中位从 1960.24 ms 降到 1094.58 ms（1.79×），benchmark-only 的 PyTorch 对照与上游 decoder 逐位一致，且计数 170 次 SD 调用确保不是悄悄回退。MiniCPM-o 的 64 MiB 上限把一次 160 MiB 拷贝拆成 64+64+32 MiB（CPU 上输出完全一致）；超过 100 ms 停顿的流从完整继承方案的 160 条降到修订配置的 8 条，P99 停顿 55.4 ms、最差 334.1 ms。代价要一起看：C64 RTF 反而 +0.63%，WER +0.407 pp、相似度 -0.00068（仍过 5%/0.80 门限），7,840 条响应全部完成、重组 PCM 与最终 WAV 一致。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/vllm-project/vllm-omni/commit/6d88ba7eef" target="_blank" rel="noopener">6d88ba7eef</a><span class="ctitle">[Hardware][Ascend] Fuse MAGI-2 TurboVAE channel RMSNorm and activation (#12359)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm-omni/commit/d7b9494356" target="_blank" rel="noopener">d7b9494356</a><span class="ctitle">[Perf][Ascend] Reduce MiniCPM-o 4.5 Turn latency on two devices (#12242)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm-omni/commit/abf7cbe70b" target="_blank" rel="noopener">abf7cbe70b</a><span class="ctitle">[Hardware][Ascend] Default Qwen3-Omni Thinker TP2 to HCCL AIV on A3 piecewise graphs (#12247)</span></li>
+</ul></div>
+<div class="theme" id="repo-4-4-3">
+<h3><span class="secno">4.3</span>生成模型提速：Vidu S3 INT8 投影与 Qwen-Image-Turbo 的 1.7%</h3>
+<p>把 Vidu S3 backbone/refiner 的分组 INT8 投影按 128 分组优化（MUSA S5000）；Qwen-Image-2.1-Turbo 在单卡 L20X 上继续优化去噪循环；Vidu S3 Pro 把 GELU 融进 rowwise W4A8 量化，LingBot-World 在 2/4 张 SM90 GPU 上以干净 KV 做流式优化。</p>
+<p class="why"><strong>为什么有效：</strong>Vidu S3 的 profiler 说明为什么选投影：一个 backbone block 里 grouped matmul 占 GPU kernel 时间的 12.73/13.21 ms（96.36%），refiner block 占 93.45/100.68 ms（92.82%）。单张 S5000、49 帧、同权重同输入下，端到端中位 23.013→15.080 s，refiner 投影 N=21,760/K=4,096 的全 tile 33.147→24.507 ms，masked tail 基本不变（32.958→32.964 ms），输出 MP4 与基线逐字节一致。Qwen-Image-Turbo 同卡对比 0.8686→0.8835 img/s（+1.71%），两轮重复 +1.71%/+1.70%，峰值显存 35.14→35.15 GiB。GELU 融合是负结果边界：1024×16320 上融合 133.12 µs 反而慢于分离的 118.78 µs，因此宽度超过 8192 仍走分离路径。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/vllm-project/vllm-omni/commit/7249fc35c4" target="_blank" rel="noopener">7249fc35c4</a><span class="ctitle">[Perf][MUSA] Speed up Vidu S3 backbone and refiner INT8 projections (#12248)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm-omni/commit/f925a024d6" target="_blank" rel="noopener">f925a024d6</a><span class="ctitle">[Model] Speed up Qwen-Image-2.1-Turbo BF16 inference on CUDA (#12277)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm-omni/commit/815b4f99df" target="_blank" rel="noopener">815b4f99df</a><span class="ctitle">[Model] Fuse GELU into Vidu S3 W4A8 activation quantization (#12052)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm-omni/commit/ddb644a2d1" target="_blank" rel="noopener">ddb644a2d1</a><span class="ctitle">[Model] Optimize LingBot-World streaming on two and four SM90 GPUs with clean KV (#12116)</span></li>
+</ul></div>
+<div class="theme" id="repo-4-4-4">
+<h3><span class="secno">4.4</span>Diffusion 统一权重的 RFC 01 推进：加载分派、事务启动与回滚</h3>
+<p>把统一权重加载在 worker 与 runner 中分派，新增事务性的统一权重启动与回滚，并加入统一 offload 查询的共存规则与执行事实。</p>
+<p class="why"><strong>为什么有效：</strong>这类改动的价值是把「谁加载、谁持有、失败时如何回到上一个可用状态」从各模型实现里抽成统一契约：事务性启动让半初始化的权重集合不会暴露给请求，回滚路径让切换失败可恢复；offload 查询共存规则避免多个组件同时判定同一份权重可卸载。原文未给即时吞吐收益，属于后续在线权重更新/RL 的前置能力。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/vllm-project/vllm-omni/commit/8fbcb3afb0" target="_blank" rel="noopener">8fbcb3afb0</a><span class="ctitle">[Core][Diffusion] Dispatch unified weight loading in the worker and runner (RFC 01-6) (#11434)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm-omni/commit/25364baf82" target="_blank" rel="noopener">25364baf82</a><span class="ctitle">[Core][Diffusion] Add transactional unified weight startup and rollback (RFC 01-5) (#11433)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm-omni/commit/e75e2ee5f9" target="_blank" rel="noopener">e75e2ee5f9</a><span class="ctitle">[Core][Diffusion] Add unified offload query coexistence and execution facts (RFC 01-3) (#11332)</span></li>
+</ul></div>
+</section>
+<section class="repo" id="repo-5"><div class="repo-head"><h2><span class="secno">5.</span>vllm-project/vllm</h2><span class="count">147 commits</span><span class="tag">推理引擎 · KV Offload 索引、MoE 配置、NVFP4 KV 与 draft early exit</span></div>
+<p class="repo-summary">147 个提交，五仓最多。单项收益最大的是 KV Offload 的 ARC 淘汰索引化：evict(16) 在 20 万 chunk、90%–100% retained 时从 30.108–34.594 ms 降到 0.029–0.032 ms（941×–1193×），端到端 15 万 chunk 的输出吞吐 868.3→7655.4 tok/s、ITL p99 降 96.2%。MoE 侧为 H20 上 E=512/N=128 加入 block-FP8 配置（核 1.8–2.0×、服务 +31.4%），Mixtral TP1 在 RTX PRO 5000 上 TTFT -38.2%。KV 精度侧新增 dense MLA 的 NVFP4 KV cache，容量是 BF16 的 3.28×、FP8 的 1.58×，但小请求 decode kernel 只有 0.65–0.86×，属于明确的分段收益。推测解码的 draft early exit 相对 adaptive verification k=7 在 c=64/16 上 +8.3%–10.3%。</p>
+<div class="theme" id="repo-5-5-1">
+<h3><span class="secno">5.1</span>KV Offload 的 ARC 淘汰索引化：evict 快三个数量级，端到端 8.8×</h3>
+<p>CPU ARC 淘汰策略过去在 `evict()` 里扫描全部 chunk（6.4 万–20 万个），而 `evict()` 跑在 EngineCore 调度线程上；新增 `EvictionIndex` 并在 CPU ARC 策略里维护可淘汰 chunk 的索引，另把 `_SortedEntries` 从 LRUCachePolicy 中抽出来复用。配套修掉已释放 plan 的排队提升、请求失效时替换块被丢、共享区域所有权与启动清理等多个 offload 正确性问题。</p>
+<p class="why"><strong>为什么有效：</strong>这是当日单项收益最大的改动：`ARCCachePolicy.evict(16)` 在 N=200K、90%–100% retained 时从 30.108–34.594 ms 降到 0.029–0.032 ms（941×–1193×），N=100K/50% pinned 从 4.011→0.026 ms（154×），`prepare_store` 单步从 1,073.996→1.886 ms（569×），已接近 LRU 的 0.017–0.019 ms。端到端 RTX 5090 + Qwen2.5-0.5B + OffloadingConnector：6.4 万 chunk/c32 输出 2,864.9→6,307.3 tok/s（+120.2%）、TTFT -57.9%、ITL p99 -75.3%；15 万 chunk/c64 从 868.3→7,655.4 tok/s（8.82×）、TTFT -87.6%、ITL p99 -96.2%。20 万 chunk 的索引内存从 68.36→126.64 MiB，相对多 GB 级 CPU KV 池可忽略。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/a7b3363148" target="_blank" rel="noopener">a7b3363148</a><span class="ctitle">[Perf][KV Offload] Index evictable chunks in CPU ARC policy to eliminate O(N) eviction scans (#73611)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/134ff72683" target="_blank" rel="noopener">134ff72683</a><span class="ctitle">[KV Offload] Extract _SortedEntries and EvictionIndex from LRUCachePolicy (#74033)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/0b0af914ca" target="_blank" rel="noopener">0b0af914ca</a><span class="ctitle">[KV Offload] Make tiering lookup read-only and admit promotions against shared primary space (#74371)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/96ffb14581" target="_blank" rel="noopener">96ffb14581</a><span class="ctitle">[Feature][KV Offload][ROCm] Add hipFile backend to FSOffloadingSpec (#71409)</span></li>
+</ul></div>
+<div class="theme" id="repo-5-5-2">
+<h3><span class="secno">5.2</span>MoE 配置与低精度：H20 block-FP8 2×，Mixtral TTFT -38%</h3>
+<p>为 H20 上 E=512/N=128 的 block-FP8 fused MoE（Qwen3.5-397B-A17B-FP8 TP8）新增 Triton 调优配置，并为 RTX PRO 5000 72GB Blackwell 上 TP1 的 FP8 W8A8 Mixtral（E=8、N=14336）调整 row grouping 与 warp 数；另有 CPU 上 FP8 W8A16/MXFP4 fused MoE 用 float32 累加 top-k 权重、LoRA 在 MoE 分区不均时的专家选择修复、config-reliant kernel 的 Triton autotune 开关。</p>
+<p class="why"><strong>为什么有效：</strong>H20 上官方 `benchmark_moe.py` 在 M=96–512 给出约 1.8–2.0× kernel 加速，早期 Triton 3.7.1 的八卡服务在 c128 下输出吞吐 +31.4%，重测到 3.8.0 后参数仍有效且所有 batch 都没有超出噪声的变慢。Mixtral 的 512 token fused MoE 从 2.529→1.542 ms，512 输入/32 输出的中位请求延迟 -7.7%（525.2→484.7 ms）、TTFT -38.2%（100.2→62.0 ms），收益集中在 prefill、每输出 token 时间几乎不变；作者剔除了 12 个计时窗口里 7 个有其它计算进程的整轮实验，并用 NVML 每 50 ms 轮询确认只有引擎进程。CPU 的 float32 top-k 是精度修复而非加速：12 个形状的最小核时间都在主分支 ±3% 内，205 passed/6 skipped。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/5731bb19fd" target="_blank" rel="noopener">5731bb19fd</a><span class="ctitle">[Kernel][Perf] Add H20 block-FP8 fused MoE config for E=512,N=128 (Qwen3.5-397B-A17B-FP8 TP8, up to 2.0x) (#62148)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/ee7be14400" target="_blank" rel="noopener">ee7be14400</a><span class="ctitle">[Perf][MoE] Tune FP8 W8A8 Mixtral TP1 on RTX PRO 5000 72GB Blackwell (#74040)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/c5644e1847" target="_blank" rel="noopener">c5644e1847</a><span class="ctitle">[CPU][MoE] Apply top-k weights in float32 in the FP8 W8A16 / MXFP4 fused MoE (#71108)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/729f835d32" target="_blank" rel="noopener">729f835d32</a><span class="ctitle">[Bugfix][LoRA] Fix expert selection for uneven MoE partitions (#72050)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/4071a35af6" target="_blank" rel="noopener">4071a35af6</a><span class="ctitle">[Feature][Kernel] Enable triton autotuning for config reliant kernels (#59492)</span></li>
+</ul></div>
+<div class="theme" id="repo-5-5-3">
+<h3><span class="secno">5.3</span>dense MLA 的 NVFP4 KV cache：3.28× 容量，但小请求 decode 变慢</h3>
+<p>给 dense MLA 增加 NVFP4 KV cache，走 FlashInfer Cake decode；需要 FlashInfer ≥0.7.4 与 CUDA 13.4+（内核为 JIT 编译，镜像从同版本 sdist 拷贝约 1.1 MB 的实验 kernel 源码）。同时优化 Triton unified attention 在 head_dim=512 全局注意力与 head_dim=256 滑窗注意力下的 2D prefill / 3D split-K decode，并在 KV connector 启用时按升序排列已分配 KV block。</p>
+<p class="why"><strong>为什么有效：</strong>收益来自把 KV 位宽压到 4 bit：容量是 BF16 的 3.28×（DeepSeek-V3.1 TP4）、FP8 的 1.58×（Kimi-K3 TP8）；DeepSeek-V3.1 在 GB300 TP4、8K/8K×256 用户的输出吞吐是 FP8 KV 的 1.52×，32K/1K×128 为 1.18×，但 1K/1K×64 只有 0.98×。decode kernel 在大上下文才赢：单次 ≥256K cached token 比 FP8 trtllm-gen 快 1.31×（4 query token 时 2.15×），≤16K 的小调用只有 0.65–0.86×——这是必须按请求长度选的分段收益。精度上 Kimi-K3 在 5 个任务与 FP8 相差 ≤0.72 pt，DeepSeek-V3.1 在长上下文检索上退化（GraphWalks -3.3、MRCR -2.0）。Triton attention 侧，A100 上 44k/61k prefill 的 TTFT -20%–25%、3D split-K decode 1.31×–1.52×，RTX PRO 6000 Blackwell 上 SWA 2.1×、全局 1.56×、E2E +4%–15%。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/124544149d" target="_blank" rel="noopener">124544149d</a><span class="ctitle">[Attention][MLA] Add NVFP4 KV cache for dense MLA with FlashInfer Cake decode (#63203)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/25d29fe098" target="_blank" rel="noopener">25d29fe098</a><span class="ctitle">[Perf][Attention] Optimize Triton unified attention for head_dim=512 and sliding-window decode (#60317)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/6b5f9435be" target="_blank" rel="noopener">6b5f9435be</a><span class="ctitle">[Perf][Core][KV Connector] Sort allocated KV blocks in ascending order when KV connector is enabled (#74129)</span></li>
+</ul></div>
+<div class="theme" id="repo-5-5-4">
+<h3><span class="secno">5.4</span>推测解码：draft early exit 省掉低概率位置，图数量 42→12</h3>
+<p>给自回归 drafter 增加 draft early exit：在 CUDA graph 的条件节点里按 draft 生存概率逐步决定是否继续，TP 组的 logits all-gather 改走 SymmMemAllGather 以避开条件体内不允许的 NCCL event 节点；另让不可达的动态 draft decode CUDA graph 不再捕获，ROCm 上 DSpark draft 的 fc 在 TP&gt;1 时改列并行，并让专家在 mixer 之后启动、把 prefill attention 调用批量化。</p>
+<p class="why"><strong>为什么有效：</strong>在 B300 上相对 adaptive verification k=7，early exit 在 c=64/16 分别为 +8.3%/+10.3%（gpt-oss-120b + EAGLE-3）与 +9.2%/+9.7%（DeepSeek-V4-Flash TP4），接受长度差异在 4% 内，说明收益来自更短的步骤而非更多 accepted token；相对 k=3 在 c=1..64 只差 1.0%–2.7%，c=256 快 4.3%、c=1024 快 9.3%。跳过不可达图把 draft graph 数从 42 降到 12，86 个请求×24 token 的 token id 全部一致、都接受 817 个 draft token；但峰值显存与稳态吞吐未测。ROCm 列并行让单请求 decode 快 0.16 ms（1.7%）、每 rank 少占 0.55 GiB draft 权重，KV 池只多 12,450 token。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/fa2e5caf21" target="_blank" rel="noopener">fa2e5caf21</a><span class="ctitle">[Spec Decode][MRV2] Draft early exit for autoregressive drafters (#63030)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/c3ebe41157" target="_blank" rel="noopener">c3ebe41157</a><span class="ctitle">[Perf][Spec Decode] Skip unreachable dynamic draft decode CUDA graphs (#74881)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/8942ae75e5" target="_blank" rel="noopener">8942ae75e5</a><span class="ctitle">[ROCm][Spec Decode] DFlash/DSpark draft fc column-parallel at TP &gt; 1 (#74677)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/cacd9538b7" target="_blank" rel="noopener">cacd9538b7</a><span class="ctitle">[Perf][Model] Start experts after the mixer and batch prefill attention calls (#74666)</span></li>
+</ul></div>
+<div class="theme" id="repo-5-5-5">
+<h3><span class="secno">5.5</span>ROCm 残差流序列并行与前端构建开销：+8.8% 吞吐，parser 56.9 ms→0.039 ms</h3>
+<p>ROCm 上 Ergo（TP8+EP8）过去每层对完整残差流做两次 all-reduce，且每个 TP rank 在集合通信之间对所有行重复逐 token 工作；改为在 token ≥1,024（复用 `VLLM_RESIDUAL_SP_MIN_TOKENS`）时按 token 分片残差流、把 reduce 推迟到层边界。前端侧把 parser engine 的 drop 信息跨请求记忆化；Rust 前端新增 vocab-parallel 的 top-k logprobs 对象下发（chunk 随 TP 缩放以保持每 rank logits 内存不变）；`run_headless` 在单节点 DP1 下直接跑 EngineCore。</p>
+<p class="why"><strong>为什么有效：</strong>8×MI355X、TP8+EP8、DSpark、FP8 KV 下，8k/60k/128k 输入的总 token 吞吐 +0.8%–8.8%，prefill 重负载点的平均 TTFT 低 7%–12%，GPQA 0.924→0.934 在噪声内，131k 的 RULER `niah_single_2` 得 1.000。前端记忆化在 Apple M 系 CPU 上把 `StreamingParserEngine` 构造从 56.9 ms 降到 0.039 ms、`MistralParser` 从 60.7→0.048 ms，L4 上中位 TTFT 在 2 req/s 降 2.3×、4 req/s 降 6×。vocab-parallel top-k 在 TP=1/TP=2 下对 452 行、57,856 个 top-128 条目与 BF16 `lm_head`+FP32 `log_softmax` 100% tie-aware 匹配（最大绝对差 2e-6/3e-6），216 个单测通过。</p>
+<p class="cmeta">关键提交</p><ul class="commits">
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/cf781d1c9e" target="_blank" rel="noopener">cf781d1c9e</a><span class="ctitle">[ROCm][Ergo] Shard the residual stream by token across TP for large forwards (#74613)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/572c621ebe" target="_blank" rel="noopener">572c621ebe</a><span class="ctitle">[ROCm][Ergo] Fused-EP prefill MoE with MXFP8 replicated shared expert and configurable FP8-KV prefill query limit (#75090)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/254f5daec0" target="_blank" rel="noopener">254f5daec0</a><span class="ctitle">[Bugfix][Frontend] Memoize parser-engine drop info across requests (#63161)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/50583bfc72" target="_blank" rel="noopener">50583bfc72</a><span class="ctitle">[RL][AuxOutput] Add vocab-parallel top-k logprobs object delivery (return_topk_logprobs) (#75289)</span></li>
+<li><a class="sha" href="https://github.com/vllm-project/vllm/commit/5d3e67d5f2" target="_blank" rel="noopener">5d3e67d5f2</a><span class="ctitle">[Frontend] Run EngineCore directly in run_headless for single-node DP1 under vllm-rs (#71158)</span></li>
+</ul></div>
+</section>
+<footer>
+<p><b>方法说明：</b>通过 GitHub API 按 committer 时间拉取各仓库默认分支提交（since=2026-12-17T02:00:00Z, until=2026-12-18T02:00:00Z），并用 search API 交叉核对计数（147/104/33/26/25）；结合 commit message 与对应 PR 描述归纳主题；“为什么有效”与量化数据均来自提交/PR 原文，未做跨环境横向对比，端到端收益请以自身负载复测为准。</p>
+<p>生成时间：北京时间 2026-12-18 · 文件：2026-12-18.html</p>
+</footer></div></body></html>
